@@ -1,0 +1,283 @@
+{% extends 'distribusi/base.html' %}
+
+{% block title %}Daftar Penerima - Sistem MBG Beji{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="display-6 fw-bold">Daftar Penerima MBG</h1>
+        <p class="text-muted">Penerima manfaat Makanan Bergizi Gratis di Beji, Depok</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="/admin/distribusi/penerima/add/" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Tambah Penerima
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Total Penerima</p>
+                        <h3 class="mb-0 fw-bold">{{ penerima_list.count }}</h3>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-people fs-4 text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Total KK</p>
+                        <h3 class="mb-0 fw-bold">{{ penerima_list.count }}</h3>
+                    </div>
+                    <div class="bg-success bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-house-door fs-4 text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Anggota Keluarga</p>
+                        <h3 class="mb-0 fw-bold">
+                            {% for p in penerima_list %}
+                                {% if forloop.first %}0{% endif %}
+                            {% empty %}
+                                0
+                            {% endfor %}
+                            {% for p in penerima_list %}
+                                {% if forloop.first %}{{ penerima_list|length }}{% endif %}
+                            {% endfor %}
+                        </h3>
+                    </div>
+                    <div class="bg-info bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-person-hearts fs-4 text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 small">Zona Aktif</p>
+                        <h3 class="mb-0 fw-bold">{{ zona_choices.count }}</h3>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-geo-alt fs-4 text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small text-muted">Filter Zona</label>
+                <select name="zona" class="form-select">
+                    <option value="">Semua Zona</option>
+                    {% for zona in zona_choices %}
+                    <option value="{{ zona.nama }}" {% if request.GET.zona == zona.nama %}selected{% endif %}>
+                        Zona {{ zona.nama }} ({{ zona.radius }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-muted">Cari Penerima</label>
+                <input type="text" name="search" class="form-control" placeholder="Nama atau NIK..." 
+                       value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small text-muted">&nbsp;</label>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                    <a href="{% url 'distribusi:penerima_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Penerima List -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th width="5%">#</th>
+                        <th width="20%">Nama</th>
+                        <th width="15%">NIK</th>
+                        <th width="10%">Zona</th>
+                        <th width="25%">Alamat</th>
+                        <th width="10%">Anggota KK</th>
+                        <th width="10%">No. Telepon</th>
+                        <th width="5%">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for penerima in penerima_list %}
+                    <tr>
+                        <td class="text-muted">{{ forloop.counter }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-2">
+                                    <i class="bi bi-person-fill text-primary"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">{{ penerima.nama }}</div>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3"></i> 
+                                        Terdaftar: {{ penerima.tanggal_registrasi|date:"d M Y" }}
+                                    </small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <code class="text-dark">{{ penerima.nik }}</code>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="zona-badge zona-{{ penerima.zona.nama|lower }} me-2" 
+                                     style="width: 30px; height: 30px; font-size: 0.9rem;">
+                                    {{ penerima.zona.nama }}
+                                </div>
+                                <small class="text-muted">{{ penerima.zona.radius }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <small class="text-truncate d-inline-block" style="max-width: 200px;" 
+                                   title="{{ penerima.alamat }}">
+                                <i class="bi bi-geo-alt-fill text-muted"></i>
+                                {{ penerima.alamat }}
+                            </small>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">
+                                <i class="bi bi-people-fill"></i>
+                                {{ penerima.jumlah_anggota_keluarga }} orang
+                            </span>
+                        </td>
+                        <td>
+                            {% if penerima.no_telepon %}
+                                <small>
+                                    <i class="bi bi-telephone"></i>
+                                    {{ penerima.no_telepon }}
+                                </small>
+                            {% else %}
+                                <small class="text-muted">-</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if penerima.status_aktif %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Aktif
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    <i class="bi bi-dash-circle"></i> Non-aktif
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted"></i>
+                            <h5 class="mt-3 text-muted">Belum Ada Data Penerima</h5>
+                            <p class="text-muted">
+                                Silakan tambahkan penerima baru melalui tombol "Tambah Penerima" di atas
+                            </p>
+                            <a href="/admin/distribusi/penerima/add/" class="btn btn-primary mt-2">
+                                <i class="bi bi-plus-circle"></i> Tambah Penerima Pertama
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Info Card -->
+{% if penerima_list %}
+<div class="row g-4 mt-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm border-start border-primary border-4">
+            <div class="card-body">
+                <h6 class="text-primary mb-3">
+                    <i class="bi bi-info-circle-fill"></i> Informasi Penerima
+                </h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-check2 text-success"></i>
+                        Penerima MBG adalah keluarga yang terdaftar dan memenuhi kriteria
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check2 text-success"></i>
+                        Setiap keluarga menerima porsi sesuai jumlah anggota keluarga
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check2 text-success"></i>
+                        Data penerima harus selalu diperbarui jika ada perubahan
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm border-start border-warning border-4">
+            <div class="card-body">
+                <h6 class="text-warning mb-3">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Catatan Penting
+                </h6>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2">
+                        <i class="bi bi-dot"></i>
+                        NIK harus valid dan sesuai KTP
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-dot"></i>
+                        Alamat harus lengkap untuk memudahkan distribusi
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-dot"></i>
+                        Status penerima dapat dinonaktifkan jika sudah tidak memenuhi kriteria
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
